@@ -3,6 +3,7 @@ import argparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from prompts import SYSTEM_PROMPT
 
 def main():
     load_dotenv()
@@ -19,7 +20,11 @@ def main():
 
     # Initialize the GenAI client and generate content
     client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(model="gemini-2.5-flash", contents=messages)
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=messages,
+        config=types.GenerateContentConfig(system_instruction=SYSTEM_PROMPT, temperature=0),
+    )
     if response.usage_metadata is None:
         raise RuntimeError("Error: usage_metadata is None in the response")
     if args.verbose:
